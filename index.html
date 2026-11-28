@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SI-VALIDASIKU SMP v3.3 | Sistem Validasi & Pengesahan Asesmen</title>
+  <title>SI-VALIDASIKU SMP v3.4 | Sistem Validasi & Pengesahan Asesmen</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="bg-amber-400 text-blue-950 text-xs font-bold px-2.5 py-0.5 rounded uppercase">Kemendikdasmen • Fase D</span>
-          <h1 class="text-xl font-bold tracking-tight">SI-VALIDASIKU SMP <span class="text-xs font-normal text-blue-300">v3.3 Final</span></h1>
+          <h1 class="text-xl font-bold tracking-tight">SI-VALIDASIKU SMP <span class="text-xs font-normal text-blue-300">v3.4</span></h1>
         </div>
         <p class="text-blue-200 text-xs mt-0.5">Kepka BSKAP 046/2025 & BPKPDM 020/2026 • Multimodal Vision & Auto-Batching</p>
       </div>
@@ -121,18 +121,18 @@
           </button>
         </div>
 
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <!-- TABEL INPUT PRESISI (FIXED LAYOUT & ALIGN-TOP) -->
+        <div class="mt-3 overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs table-fixed min-w-[920px]">
             <thead>
-              <tr class="bg-slate-100 border-y border-slate-200 text-slate-700">
-                <th class="p-2 w-10">No</th>
-                <th class="p-2 w-1/4">Indikator Soal</th>
-                <th class="p-2 w-24">Level</th>
-                <th class="p-2 w-24">Bentuk</th>
-                <th class="p-2">Butir Soal & Stimulus</th>
-                <th class="p-2 w-16">Kunci</th>
-                <th class="p-2 w-16 text-center">Bobot</th>
-                <th class="p-2 w-28 text-center">Aksi</th>
+              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                <th class="p-2.5 w-12 text-center">No</th>
+                <th class="p-2.5 w-60">Indikator Soal</th>
+                <th class="p-2.5 w-36">Level & Bentuk</th>
+                <th class="p-2.5 w-auto">Butir Soal & Stimulus</th>
+                <th class="p-2.5 w-44">Kunci Jawaban</th>
+                <th class="p-2.5 w-16 text-center">Bobot</th>
+                <th class="p-2.5 w-28 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="tbodyInput" class="divide-y divide-slate-200"></tbody>
@@ -184,16 +184,16 @@
 
       <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
         <h2 class="text-base font-bold text-slate-800 border-b pb-2 mb-4">Rincian Telaah & Perbaikan Butir Soal</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs table-fixed min-w-[900px]">
             <thead>
-              <tr class="bg-slate-100 border-y text-slate-700">
-                <th class="p-2.5 w-10">No</th>
-                <th class="p-2.5 w-1/4">Indikator Kisi-Kisi</th>
-                <th class="p-2.5 w-28">Klaim → Aktual</th>
-                <th class="p-2.5 w-28">Status</th>
-                <th class="p-2.5">Catatan & Rekomendasi Perbaikan</th>
-                <th class="p-2.5 w-28 text-center no-print">Tindakan</th>
+              <tr class="bg-slate-100 border-b text-slate-700">
+                <th class="p-2.5 w-12 text-center">No</th>
+                <th class="p-2.5 w-60">Indikator Kisi-Kisi</th>
+                <th class="p-2.5 w-36">Klaim → Aktual</th>
+                <th class="p-2.5 w-28 text-center">Status</th>
+                <th class="p-2.5 w-auto">Catatan & Rekomendasi Perbaikan</th>
+                <th class="p-2.5 w-24 text-center no-print">Tindakan</th>
               </tr>
             </thead>
             <tbody id="tbodyHasil" class="divide-y divide-slate-200"></tbody>
@@ -214,18 +214,18 @@
             Segarkan Data Sheets
           </button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs table-fixed min-w-[920px]">
             <thead>
-              <tr class="bg-slate-100 border-y text-slate-700">
-                <th class="p-2">ID / Waktu</th>
-                <th class="p-2">Sekolah & Mapel</th>
-                <th class="p-2 text-center">Bobot</th>
-                <th class="p-2">Proporsi Kognitif</th>
-                <th class="p-2 text-center">T / R / X</th>
-                <th class="p-2">Status Sistem</th>
-                <th class="p-2">Status Pengawas</th>
-                <th class="p-2 text-center">Pengesahan</th>
+              <tr class="bg-slate-100 border-b text-slate-700">
+                <th class="p-2.5 w-36">ID / Waktu</th>
+                <th class="p-2.5 w-52">Sekolah & Mapel</th>
+                <th class="p-2.5 w-16 text-center">Bobot</th>
+                <th class="p-2.5 w-36">Proporsi Kognitif</th>
+                <th class="p-2.5 w-24 text-center">T / R / X</th>
+                <th class="p-2.5 w-36">Status Sistem</th>
+                <th class="p-2.5 w-auto">Status Pengawas</th>
+                <th class="p-2.5 w-24 text-center">Pengesahan</th>
               </tr>
             </thead>
             <tbody id="tbodyHistory" class="divide-y divide-slate-200">
@@ -283,7 +283,7 @@
         </div>
         <div>
           <label class="font-bold block mb-1">Stimulus & Butir Soal (Teks)</label>
-          <textarea id="editSoal" rows="3" class="w-full border rounded-lg p-2"></textarea>
+          <textarea id="editSoal" rows="4" class="w-full border rounded-lg p-2"></textarea>
         </div>
 
         <!-- ZONA UNGGAH / PASTE SCREENSHOT GAMBAR ATAU RUMUS -->
@@ -515,19 +515,23 @@
         : "text-sm px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold";
 
       tbody.innerHTML = daftarSoal.map((item, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2 font-bold">${item.no}</td>
-          <td class="p-2">${item.indikator}</td>
-          <td class="p-2"><span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-medium">${item.level}</span></td>
-          <td class="p-2">${item.bentuk}</td>
-          <td class="p-2">
-            ${item.imageBase64 ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded mb-1">Ada Lampiran Gambar/Rumus</span><br>` : ""}
-            ${item.soal}
+        <tr class="hover:bg-slate-50 align-top">
+          <td class="p-2.5 text-center font-bold text-slate-700">${item.no}</td>
+          <td class="p-2.5 text-slate-700 leading-relaxed break-words">${item.indikator}</td>
+          <td class="p-2.5 space-y-1">
+            <span class="inline-block bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold text-[11px]">${item.level}</span>
+            <div class="text-slate-600 font-medium text-[11px]">${item.bentuk}</div>
           </td>
-          <td class="p-2 font-bold text-emerald-700">${item.kunci}</td>
-          <td class="p-2 text-center font-bold">${item.bobot}</td>
-          <td class="p-2 text-center">
-            <button onclick="bukaModalEdit(${idx})" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2 py-1 rounded font-semibold">
+          <td class="p-2.5 text-slate-800 leading-relaxed break-words">
+            ${item.imageBase64 ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded mb-1">Ada Lampiran Gambar/Rumus</span><br>` : ""}
+            <div class="line-clamp-4" title="${item.soal.replace(/"/g, '&quot;')}">${item.soal}</div>
+          </td>
+          <td class="p-2.5 font-semibold text-emerald-800 leading-relaxed break-words">
+            <div class="line-clamp-4" title="${String(item.kunci).replace(/"/g, '&quot;')}">${item.kunci}</div>
+          </td>
+          <td class="p-2.5 text-center font-bold text-slate-800">${item.bobot}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="bukaModalEdit(${idx})" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-lg font-semibold text-[11px] whitespace-nowrap">
               Edit / Gambar
             </button>
           </td>
@@ -602,9 +606,6 @@
       XLSX.writeFile(wb, "TEMPLATE_VALIDASI_ASESMEN_SMP_2026.xlsx");
     }
 
-    /**
-     * Eksekusi Audit Otomatis dengan Sistem Batching (Per 15 Soal) Agar Bebas Timeout
-     */
     async function jalankanValidasi() {
       const gasUrl = document.getElementById("gasUrl").value.trim();
       const apiKey = document.getElementById("geminiKey").value.trim();
@@ -637,7 +638,6 @@
       let gabunganHasil = [];
 
       try {
-        // 1. Proses Audit per Batch (15 butir per gelombang)
         for (let b = 0; b < totalBatches; b++) {
           const start = b * BATCH_SIZE;
           const end = Math.min(start + BATCH_SIZE, daftarSoal.length);
@@ -661,7 +661,6 @@
           gabunganHasil = gabunganHasil.concat(dataBatch.results);
         }
 
-        // 2. Simpan Rekap Akhir ke Google Sheets
         btn.innerText = "Menyimpan Rekap ke Google Sheets...";
         const itemsTanpaBase64 = daftarSoal.map(({ imageBase64, ...rest }) => rest);
 
@@ -723,17 +722,17 @@
             : "bg-rose-100 text-rose-800";
         const hasImg = daftarSoal[idx] && daftarSoal[idx].imageBase64;
         return `
-          <tr>
-            <td class="p-2.5 font-bold">${r.no}</td>
-            <td class="p-2.5">${r.indikator}</td>
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-2.5 text-center font-bold">${r.no}</td>
+            <td class="p-2.5 leading-relaxed break-words">${r.indikator}</td>
             <td class="p-2.5">${r.levelKlaim} → <strong>${r.levelAktual}</strong></td>
-            <td class="p-2.5"><span class="${badgeColor} px-2 py-1 rounded font-bold">${r.status}</span></td>
-            <td class="p-2.5">
+            <td class="p-2.5 text-center"><span class="${badgeColor} inline-block px-2 py-1 rounded font-bold text-[11px]">${r.status}</span></td>
+            <td class="p-2.5 leading-relaxed break-words">
               ${hasImg ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-1.5 py-0.5 rounded mr-1">Visual Diaudit</span>` : ""}
               ${r.catatan}
             </td>
             <td class="p-2.5 text-center no-print">
-              <button onclick="bukaModalEdit(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-1 rounded font-semibold">
+              <button onclick="bukaModalEdit(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-1.5 rounded-lg font-semibold text-[11px]">
                 Perbaiki
               </button>
             </td>
@@ -810,18 +809,18 @@
           tbody.innerHTML = data.history.map(h => {
             const sudahSah = String(h.statusPengawas).includes("DISAHKAN");
             return `
-              <tr class="hover:bg-slate-50">
-                <td class="p-2"><strong>${h.idValidasi}</strong><br><span class="text-[11px] text-slate-500">${h.tanggal}</span></td>
-                <td class="p-2"><strong>${h.sekolah}</strong><br>${h.jenis} • ${h.mapel} (${h.kelas})</td>
-                <td class="p-2 text-center font-bold ${h.bobot == 100 ? 'text-emerald-700' : 'text-rose-700'}">${h.bobot}</td>
-                <td class="p-2 text-[11px]">${h.proporsi}</td>
-                <td class="p-2 text-center font-bold"><span class="text-emerald-700">${h.diterima}</span> / <span class="text-amber-700">${h.revisi}</span> / <span class="text-rose-700">${h.ditolak}</span></td>
-                <td class="p-2 font-bold ${String(h.statusSistem).includes('LAYAK') ? 'text-emerald-700' : 'text-amber-700'}">${h.statusSistem}</td>
-                <td class="p-2 font-bold ${sudahSah ? 'text-blue-800' : 'text-slate-500'}">${h.statusPengawas}</td>
-                <td class="p-2 text-center">
+              <tr class="hover:bg-slate-50 align-top">
+                <td class="p-2.5 break-words"><strong>${h.idValidasi}</strong><br><span class="text-[11px] text-slate-500">${h.tanggal}</span></td>
+                <td class="p-2.5 break-words"><strong>${h.sekolah}</strong><br>${h.jenis} • ${h.mapel} (${h.kelas})</td>
+                <td class="p-2.5 text-center font-bold ${h.bobot == 100 ? 'text-emerald-700' : 'text-rose-700'}">${h.bobot}</td>
+                <td class="p-2.5 text-[11px]">${h.proporsi}</td>
+                <td class="p-2.5 text-center font-bold"><span class="text-emerald-700">${h.diterima}</span> / <span class="text-amber-700">${h.revisi}</span> / <span class="text-rose-700">${h.ditolak}</span></td>
+                <td class="p-2.5 font-bold ${String(h.statusSistem).includes('LAYAK') ? 'text-emerald-700' : 'text-amber-700'}">${h.statusSistem}</td>
+                <td class="p-2.5 font-bold break-words ${sudahSah ? 'text-blue-800' : 'text-slate-500'}">${h.statusPengawas}</td>
+                <td class="p-2.5 text-center">
                   ${sudahSah
                     ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Sah</span>`
-                    : `<button onclick="bukaModalSahkan('${h.idValidasi}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded font-semibold">Sahkan</button>`
+                    : `<button onclick="bukaModalSahkan('${h.idValidasi}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1.5 rounded-lg font-semibold">Sahkan</button>`
                   }
                 </td>
               </tr>
