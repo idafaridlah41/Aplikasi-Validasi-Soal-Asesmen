@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI-VALIDASIKU SMP v3.3 | Sistem Validasi & Pengesahan Asesmen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-blue-950 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-blue-950 text-xs font-bold px-2.5 py-0.5 rounded uppercase">Kemendikdasmen • Fase D</span>
+          <h1 class="text-xl font-bold tracking-tight">SI-VALIDASIKU SMP <span class="text-xs font-normal text-blue-300">v3.3 Final</span></h1>
+        </div>
+        <p class="text-blue-200 text-xs mt-0.5">Kepka BSKAP 046/2025 & BPKPDM 020/2026 • Multimodal Vision & Auto-Batching</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('input')" id="tab-btn-input" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-white text-blue-950 shadow-sm">1. Input & Kisi-Kisi</button>
+        <button onclick="switchTab('hasil')" id="tab-btn-hasil" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-blue-100 hover:bg-blue-800">2. Hasil Audit & Revisi</button>
+        <button onclick="switchTab('database')" id="tab-btn-database" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-blue-100 hover:bg-blue-800">3. Dasbor Pengawas</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- PANEL KONFIGURASI SERVER -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 mb-6 shadow-sm no-print">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">URL Web App Google Apps Script</label>
+          <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/AKfycbywHO6S8SKexh5M0iZ5_QHDmPgEYe2UDt3E3nMo2dD36ODCndIe_mW4wf-UxySfm1KY/exec"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Gemini API Key (Opsional jika sudah diset di Server Pengawas)</label>
+          <input type="password" id="geminiKey" placeholder="Otomatis memakai API Key server jika dikosongkan"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: INPUT & PREVIEW -->
+    <section id="view-input" class="space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2 mb-4">Identitas Naskah Asesmen</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah Binaan</label>
+            <input type="text" id="metaSekolah" value="SMP Negeri 1 Nusantara" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Asesmen</label>
+            <select id="metaJenis" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="ASAS">ASAS (Akhir Semester)</option>
+              <option value="ASAT">ASAT (Akhir Tahun)</option>
+              <option value="ASAJ">ASAJ (Akhir Jenjang)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+            <input type="text" id="metaMapel" value="Ilmu Pengetahuan Alam (IPA)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Fase</label>
+            <select id="metaKelas" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="Kelas VII (Fase D)">Kelas VII (Fase D)</option>
+              <option value="Kelas VIII (Fase D)" selected>Kelas VIII (Fase D)</option>
+              <option value="Kelas IX (Fase D)">Kelas IX (Fase D)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Penyusun</label>
+            <input type="text" id="metaPenyusun" value="Tim MGMP IPA Sekolah" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD EXCEL & INDIKATOR BOBOT SKOR -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Unggah File Excel Kisi-Kisi & Soal (.xlsx / .csv)</h2>
+            <p class="text-xs text-slate-500">Untuk soal bergambar atau rumus rumit, klik tombol <strong>Edit / Gambar</strong> pada baris soal lalu tempelkan screenshot (<code>Ctrl+V</code>).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadTemplateExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
+              Unduh Template Excel (.xlsx)
+            </button>
+            <button onclick="loadSampleData()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg">
+              Muat Contoh Soal
+            </button>
+          </div>
+        </div>
+
+        <label class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-xl p-5 cursor-pointer transition">
+          <span class="text-sm font-semibold text-blue-900">Klik untuk memilih file Excel (.xlsx / .xls) atau CSV</span>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)" class="hidden" />
+        </label>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 bg-slate-100 p-3 rounded-lg border">
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span>Jumlah Butir: <strong id="countSoal" class="text-sm">0</strong></span>
+            <span>Akumulasi Bobot Skor: <strong id="totalBobotInput" class="text-sm px-2 py-0.5 rounded">0</strong> <span class="text-slate-500">(Target: 100)</span></span>
+          </div>
+          <button onclick="jalankanValidasi()" id="btnValidasi" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow">
+            Jalankan Audit & Simpan ke Database
+          </button>
+        </div>
+
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-y border-slate-200 text-slate-700">
+                <th class="p-2 w-10">No</th>
+                <th class="p-2 w-1/4">Indikator Soal</th>
+                <th class="p-2 w-24">Level</th>
+                <th class="p-2 w-24">Bentuk</th>
+                <th class="p-2">Butir Soal & Stimulus</th>
+                <th class="p-2 w-16">Kunci</th>
+                <th class="p-2 w-16 text-center">Bobot</th>
+                <th class="p-2 w-28 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInput" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HASIL AUDIT & EDITOR REVISI -->
+    <section id="view-hasil" class="hidden space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="bg-white p-4 rounded-xl border shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold">Total Bobot Skor</p>
+          <p id="statBobot" class="text-2xl font-bold mt-1">0</p>
+          <p id="statBobotKet" class="text-[11px] mt-0.5">-</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 shadow-sm">
+          <p class="text-xs text-emerald-700 font-semibold">Diterima</p>
+          <p id="statDiterima" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 shadow-sm">
+          <p class="text-xs text-amber-700 font-semibold">Revisi Minor</p>
+          <p id="statRevisi" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm">
+          <p class="text-xs text-rose-700 font-semibold">Ditolak</p>
+          <p id="statDitolak" class="text-2xl font-bold text-rose-700 mt-1">0</p>
+        </div>
+        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 shadow-sm col-span-2 md:col-span-1">
+          <p class="text-xs text-indigo-800 font-semibold">Sebaran Kognitif Aktual</p>
+          <div class="text-xs font-bold text-indigo-950 mt-1.5 space-y-0.5">
+            <div>L1 (Pemahaman): <span id="statL1">0%</span></div>
+            <div>L2 (Aplikasi): <span id="statL2">0%</span></div>
+            <div>L3 (HOTS): <span id="statL3">0%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bannerKelayakan" class="p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wide">Keputusan Kelayakan Sistem (<span id="regulasiLabel">Regulasi Aktif</span>):</p>
+          <p id="badgeStatusAkhir" class="text-lg font-bold mt-0.5">-</p>
+          <p id="catatanSistemText" class="text-xs mt-1"></p>
+        </div>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg no-print shrink-0">
+          Cetak Berita Acara Validasi
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2 mb-4">Rincian Telaah & Perbaikan Butir Soal</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-y text-slate-700">
+                <th class="p-2.5 w-10">No</th>
+                <th class="p-2.5 w-1/4">Indikator Kisi-Kisi</th>
+                <th class="p-2.5 w-28">Klaim → Aktual</th>
+                <th class="p-2.5 w-28">Status</th>
+                <th class="p-2.5">Catatan & Rekomendasi Perbaikan</th>
+                <th class="p-2.5 w-28 text-center no-print">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHasil" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DASBOR PENGAWAS & PENGESAHAN -->
+    <section id="view-database" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Dasbor Supervisi & Pengesahan Pengawas Sekolah</h2>
+            <p class="text-xs text-slate-500">Klik tombol <strong>Sahkan</strong> pada naskah yang sudah layak untuk mencatat pengesahan resmi ke Google Sheets.</p>
+          </div>
+          <button onclick="muatRiwayatSheets()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+            Segarkan Data Sheets
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-y text-slate-700">
+                <th class="p-2">ID / Waktu</th>
+                <th class="p-2">Sekolah & Mapel</th>
+                <th class="p-2 text-center">Bobot</th>
+                <th class="p-2">Proporsi Kognitif</th>
+                <th class="p-2 text-center">T / R / X</th>
+                <th class="p-2">Status Sistem</th>
+                <th class="p-2">Status Pengawas</th>
+                <th class="p-2 text-center">Pengesahan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHistory" class="divide-y divide-slate-200">
+              <tr><td colspan="8" class="p-4 text-center text-slate-400">Klik "Segarkan Data Sheets" untuk memuat daftar naskah sekolah binaan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL EDIT BUTIR SOAL + LAMPIRAN GAMBAR / SCREENSHOT RUMUS -->
+  <div id="modalEdit" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-2xl w-full p-5 shadow-xl space-y-3 my-8">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-base">Edit & Lampirkan Gambar/Rumus — Soal No. <span id="editNoLabel"></span></h3>
+        <button onclick="tutupModalEdit()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <div id="editCatatanBox" class="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-lg text-xs"></div>
+      
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold block mb-1">Indikator Soal</label>
+          <textarea id="editIndikator" rows="2" class="w-full border rounded-lg p-2"></textarea>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="font-bold block mb-1">Level Kognitif</label>
+            <select id="editLevel" class="w-full border rounded-lg p-2 bg-white">
+              <option value="L1 (Pemahaman)">L1 (Pemahaman)</option>
+              <option value="L2 (Aplikasi)">L2 (Aplikasi)</option>
+              <option value="L3 (Penalaran/HOTS)">L3 (Penalaran/HOTS)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Bentuk Soal</label>
+            <select id="editBentuk" class="w-full border rounded-lg p-2 bg-white">
+              <option value="PG">PG</option>
+              <option value="PG Kompleks">PG Kompleks</option>
+              <option value="Benar-Salah">Benar-Salah</option>
+              <option value="Menjodohkan">Menjodohkan</option>
+              <option value="Isian Singkat">Isian Singkat</option>
+              <option value="Uraian">Uraian</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Kunci Jawaban</label>
+            <input type="text" id="editKunci" class="w-full border rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Bobot Skor</label>
+            <input type="number" id="editBobot" class="w-full border rounded-lg p-2" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Stimulus & Butir Soal (Teks)</label>
+          <textarea id="editSoal" rows="3" class="w-full border rounded-lg p-2"></textarea>
+        </div>
+
+        <!-- ZONA UNGGAH / PASTE SCREENSHOT GAMBAR ATAU RUMUS -->
+        <div class="border border-purple-200 bg-purple-50/60 rounded-lg p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label class="font-bold text-purple-950">Lampiran Gambar / Grafik / Screenshot Rumus (Opsional)</label>
+            <div class="flex gap-2">
+              <label class="bg-purple-700 hover:bg-purple-800 text-white px-2.5 py-1 rounded cursor-pointer font-semibold">
+                Pilih File Gambar
+                <input type="file" id="editImageFile" accept="image/*" onchange="handleImageFileSelect(event)" class="hidden" />
+              </label>
+              <button type="button" id="btnHapusGambar" onclick="hapusGambarEdit()" class="hidden bg-rose-100 text-rose-700 px-2.5 py-1 rounded font-semibold">
+                Hapus Gambar
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-purple-800 mb-2">
+            Tips Cepat: Ambil screenshot soal dari Word/PDF (<code>Win + Shift + S</code>), lalu tekan <strong><code>Ctrl + V</code></strong> langsung di jendela ini!
+          </p>
+          <div id="previewImageContainer" class="hidden mt-2 border rounded bg-white p-2 text-center">
+            <img id="previewImageTag" src="" alt="Preview Stimulus" class="max-h-44 mx-auto rounded shadow-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold block mb-1">Pedoman Penskoran / Rubrik Parsial</label>
+          <textarea id="editRubrik" rows="2" class="w-full border rounded-lg p-2"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="tutupModalEdit()" class="px-4 py-2 text-xs font-semibold bg-slate-200 rounded-lg">Batal</button>
+        <button onclick="simpanEditDanAuditUlang()" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-lg">Simpan & Audit Ulang Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGESAHAN PENGAWAS -->
+  <div id="modalSahkan" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="border-b pb-2">
+        <h3 class="font-bold text-base text-blue-950">Pengesahan Resmi Pengawas Sekolah</h3>
+        <p class="text-xs text-slate-500">ID Naskah: <strong id="sahkanIdLabel"></strong></p>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold block mb-1">Nama Lengkap & Gelar Pengawas</label>
+          <input type="text" id="namaPengawas" placeholder="Contoh: Dr. H. Ahmad Fauzi, M.Pd." class="w-full border rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Catatan Pembinaan Pengawas (Opsional)</label>
+          <textarea id="catatanPengawas" rows="2" placeholder="Naskah telah memenuhi standar asesmen Kemendikdasmen dan siap digandakan." class="w-full border rounded-lg p-2"></textarea>
+        </div>
+        <div>
+          <label class="font-bold block mb-1 text-rose-700">PIN Otorisasi Pengawas</label>
+          <input type="password" id="pinPengawas" placeholder="Masukkan PIN Pengawas (Default: 2026)" class="w-full border border-rose-300 rounded-lg p-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="tutupModalSahkan()" class="px-4 py-2 text-xs font-semibold bg-slate-200 rounded-lg">Batal</button>
+        <button onclick="prosesPengesahan()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Sahkan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // TEMPELKAN URL WEB APP APPS SCRIPT ANDA DI SINI:
+    const DEFAULT_GAS_URL = "";
+
+    let daftarSoal = [];
+    let hasilAuditTerakhir = [];
+    let currentEditIndex = -1;
+    let tempImageBase64 = null;
+    let currentValidasiId = null;
+    let targetSahkanId = "";
+
+    window.onload = () => {
+      document.getElementById("gasUrl").value = localStorage.getItem("gas_url") || DEFAULT_GAS_URL;
+      document.getElementById("geminiKey").value = localStorage.getItem("gemini_key") || "";
+      loadSampleData();
+    };
+
+    window.addEventListener("paste", (e) => {
+      if (currentEditIndex < 0) return;
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          const blob = items[i].getAsFile();
+          compressAndLoadImage(blob);
+          e.preventDefault();
+          break;
+        }
+      }
+    });
+
+    function handleImageFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) compressAndLoadImage(file);
+    }
+
+    function compressAndLoadImage(fileOrBlob) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 900;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          tempImageBase64 = canvas.toDataURL("image/jpeg", 0.78);
+          updatePreviewImageUI(tempImageBase64);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(fileOrBlob);
+    }
+
+    function updatePreviewImageUI(base64Str) {
+      const container = document.getElementById("previewImageContainer");
+      const imgTag = document.getElementById("previewImageTag");
+      const btnHapus = document.getElementById("btnHapusGambar");
+      if (base64Str) {
+        imgTag.src = base64Str;
+        container.classList.remove("hidden");
+        btnHapus.classList.remove("hidden");
+      } else {
+        imgTag.src = "";
+        container.classList.add("hidden");
+        btnHapus.classList.add("hidden");
+      }
+    }
+
+    function hapusGambarEdit() {
+      tempImageBase64 = null;
+      document.getElementById("editImageFile").value = "";
+      updatePreviewImageUI(null);
+    }
+
+    function switchTab(tab) {
+      ["input", "hasil", "database"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? "px-3.5 py-2 rounded-lg text-sm font-semibold bg-white text-blue-950 shadow-sm"
+          : "px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-blue-100 hover:bg-blue-800";
+      });
+      if (tab === "database") muatRiwayatSheets();
+    }
+
+    function loadSampleData() {
+      currentValidasiId = null;
+      daftarSoal = [
+        {
+          no: "1",
+          indikator: "Disajikan data massa dan gaya, peserta didik dapat menghitung percepatan benda.",
+          level: "L2 (Aplikasi)",
+          bentuk: "PG",
+          soal: "Sebuah balok bermassa 4 kg ditarik gaya mendatar 20 N pada lantai licin. Percepatan balok tersebut adalah... A. 2 m/s² | B. 4 m/s² | C. 5 m/s² | D. 80 m/s²",
+          kunci: "C",
+          rubrik: "Jawaban benar (C) = skor 15; jawaban salah = skor 0.",
+          bobot: 15,
+          imageBase64: null
+        },
+        {
+          no: "2",
+          indikator: "Disajikan ilustrasi pencemaran sungai akibat limbah rumah tangga, peserta didik dapat menentukan lebih dari satu dampak ekologis yang tepat.",
+          level: "L3 (Penalaran/HOTS)",
+          bentuk: "PG Kompleks",
+          soal: "Pembuangan limbah detergen ke sungai memicu ledakan populasi eceng gondok (eutrofikasi). Pilihlah DUA pernyataan yang benar mengenai dampak lanjutan fenomena tersebut! A. Kadar oksigen terlarut (DO) di dasar sungai menurun drastis | B. Penetrasi cahaya matahari ke dalam air terhalang | C. Populasi ikan pemakan plankton meningkat pesat | D. Kejernihan air sungai bertambah",
+          kunci: "A, B",
+          rubrik: "Penskoran Parsial (Maks 20): Memilih 2 jawaban benar tanpa pengecoh salah = 20; memilih 1 jawaban benar tanpa pengecoh salah = 10; memilih jawaban salah = 0.",
+          bobot: 20,
+          imageBase64: null
+        },
+        {
+          no: "3",
+          indikator: "Disajikan tabel hasil uji makanan sederhana, peserta didik dapat mengevaluasi kebenaran 3 pernyataan kandungan zat gizi.",
+          level: "L3 (Penalaran/HOTS)",
+          bentuk: "Benar-Salah",
+          soal: "Data uji bahan makanan X: ditetesi Lugol berwarna biru kehitaman; ditetesi Biuret tetap biru muda; ditetesi Benedict dipanaskan berwarna merah bata. Tentukan Benar (B) atau Salah (S) untuk setiap pernyataan berikut! (1) Makanan X mengandung amilum. (2) Makanan X kaya akan protein. (3) Makanan X mengandung glukosa.",
+          kunci: "B - S - B",
+          rubrik: "Penskoran Parsial (Maks 15): Setiap pernyataan dijawab benar mendapat skor 5 (3 benar = 15, 2 benar = 10, 1 benar = 5, 0 benar = 0).",
+          bobot: 15,
+          imageBase64: null
+        },
+        {
+          no: "4",
+          indikator: "Peserta didik dapat memasangkan gangguan sistem pernapasan dengan penyebab spesifiknya secara tepat.",
+          level: "L1 (Pemahaman)",
+          bentuk: "Menjodohkan",
+          soal: "Pasangkan gangguan pernapasan di lajur kiri dengan penyebabnya di lajur kanan (terdapat 1 pilihan pengecoh)! Lajur Kiri: (1) Asma, (2) Emfisema, (3) Pneumonia. Lajur Kanan: (A) Infeksi bakteri Diplococcus pneumoniae pada alveolus, (B) Penyempitan saluran napas akibat hipersensitivitas alergen, (C) Kerusakan/hilangnya elastisitas dinding alveolus, (D) Kekurangan sel darah merah.",
+          kunci: "1-B, 2-C, 3-A",
+          rubrik: "Penskoran Parsial (Maks 15): Setiap pasangan benar mendapat skor 5 (3 pasangan benar = 15, 2 benar = 10, 1 benar = 5).",
+          bobot: 15,
+          imageBase64: null
+        },
+        {
+          no: "5",
+          indikator: "Disajikan kasus air sumur keruh dan berbau, peserta didik dapat merancang susunan alat penjernih air sederhana beserta fungsi tiap lapisannya.",
+          level: "L3 (Penalaran/HOTS)",
+          bentuk: "Uraian",
+          soal: "Air sumur di rumah Budi tampak keruh kecokelatan dan berbau besi. Rancanglah urutan 4 lapisan bahan penyaring air sederhana dari atas ke bawah serta jelaskan fungsi masing-masing lapisan!",
+          kunci: "Urutan atas ke bawah: (1) Ijuk/kapas menyaring kotoran kasar, (2) Pasir halus menyaring lumpur halus, (3) Arang aktif menyerap bau dan zat warna, (4) Kerikil memberi celah aliran air bersih.",
+          rubrik: "Penskoran Analitik (Maks 35): Menyebutkan urutan 4 lapisan tepat = skor 15; menjelaskan fungsi setiap lapisan dengan benar = skor 5 per lapisan (maks 20). Total maksimal = 35.",
+          bobot: 35,
+          imageBase64: null
+        }
+      ];
+      renderInputTable();
+    }
+
+    function renderInputTable() {
+      const tbody = document.getElementById("tbodyInput");
+      document.getElementById("countSoal").innerText = daftarSoal.length;
+
+      const totalBobot = daftarSoal.reduce((sum, item) => sum + (parseFloat(item.bobot) || 0), 0);
+      const elBobot = document.getElementById("totalBobotInput");
+      elBobot.innerText = totalBobot;
+      elBobot.className = Math.abs(totalBobot - 100) < 0.01
+        ? "text-sm px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold"
+        : "text-sm px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold";
+
+      tbody.innerHTML = daftarSoal.map((item, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2 font-bold">${item.no}</td>
+          <td class="p-2">${item.indikator}</td>
+          <td class="p-2"><span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-medium">${item.level}</span></td>
+          <td class="p-2">${item.bentuk}</td>
+          <td class="p-2">
+            ${item.imageBase64 ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded mb-1">Ada Lampiran Gambar/Rumus</span><br>` : ""}
+            ${item.soal}
+          </td>
+          <td class="p-2 font-bold text-emerald-700">${item.kunci}</td>
+          <td class="p-2 text-center font-bold">${item.bobot}</td>
+          <td class="p-2 text-center">
+            <button onclick="bukaModalEdit(${idx})" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2 py-1 rounded font-semibold">
+              Edit / Gambar
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames.includes("1_KISI_KISI_&_SOAL")
+          ? "1_KISI_KISI_&_SOAL"
+          : workbook.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+        currentValidasiId = null;
+        daftarSoal = rows.map((r, idx) => ({
+          no: String(r.No_Soal || r.No || idx + 1),
+          indikator: r.Indikator_Soal || r.Indikator || "-",
+          level: r.Level_Kognitif || r.Level || "L1",
+          bentuk: r.Bentuk_Soal || r.Bentuk || "PG",
+          soal: r.Stimulus_dan_Butir_Soal || r.Soal || "-",
+          kunci: String(r.Kunci_Jawaban || r.Kunci || ""),
+          rubrik: r.Rubrik_dan_Skor_Maks || r.Rubrik || "-",
+          bobot: parseFloat(r.Bobot_Skor || r.Bobot || 0),
+          imageBase64: null
+        }));
+        renderInputTable();
+        alert(`Berhasil mengimpor ${daftarSoal.length} butir soal.`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadTemplateExcel() {
+      const dataSoalTemplate = daftarSoal.map(item => ({
+        No_Soal: Number(item.no),
+        Elemen_CP: "Pemahaman & Keterampilan Proses (Fase D)",
+        Tujuan_Pembelajaran: "Sesuai ATP Kurikulum Merdeka (Kepka BSKAP 046/2025)",
+        Materi_Esensial: "Materi Esensial SMP",
+        Indikator_Soal: item.indikator,
+        Level_Kognitif: item.level,
+        Bentuk_Soal: item.bentuk,
+        Stimulus_dan_Butir_Soal: item.soal,
+        Kunci_Jawaban: item.kunci,
+        Rubrik_dan_Skor_Maks: item.rubrik,
+        Bobot_Skor: item.bobot
+      }));
+
+      const dataPanduan = [
+        { Bentuk_Soal: "PG", Format_Kunci: "1 huruf (contoh: C)", Aturan_Konstruksi_dan_Rubrik_Parsial: "Opsi homogen, hindari 'semua jawaban benar/salah'. Skor biner." },
+        { Bentuk_Soal: "PG Kompleks", Format_Kunci: "Lebih dari 1 huruf dipisah koma (contoh: A, C)", Aturan_Konstruksi_dan_Rubrik_Parsial: "Wajib sebutkan pada soal bahwa jawaban benar lebih dari satu. Rubrik wajib memakai penskoran parsial bertingkat." },
+        { Bentuk_Soal: "Benar-Salah", Format_Kunci: "Urutan B/S dipisah tanda hubung (contoh: B - S - B)", Aturan_Konstruksi_dan_Rubrik_Parsial: "Minimal 3 pernyataan dalam 1 stimulus. Rubrik wajib membagi bobot skor per pernyataan yang dijawab benar." },
+        { Bentuk_Soal: "Menjodohkan", Format_Kunci: "Pasangan nomor-huruf (contoh: 1-B, 2-C, 3-A)", Aturan_Konstruksi_dan_Rubrik_Parsial: "Pilihan jawaban (lajur kanan) wajib lebih banyak minimal 1-2 butir daripada premis (lajur kiri) sebagai pengecoh. Rubrik membagi skor per pasangan benar." },
+        { Bentuk_Soal: "Uraian", Format_Kunci: "Kata kunci / langkah penyelesaian lengkap", Aturan_Konstruksi_dan_Rubrik_Parsial: "Rubrik analitik yang merinci poin skor untuk setiap langkah/indikator jawaban hingga totalnya sama dengan Bobot_Skor." }
+      ];
+
+      const ws1 = XLSX.utils.json_to_sheet(dataSoalTemplate);
+      const ws2 = XLSX.utils.json_to_sheet(dataPanduan);
+      ws1["!cols"] = [
+        { wch: 8 }, { wch: 25 }, { wch: 28 }, { wch: 20 }, { wch: 42 },
+        { wch: 20 }, { wch: 15 }, { wch: 55 }, { wch: 18 }, { wch: 48 }, { wch: 12 }
+      ];
+      ws2["!cols"] = [{ wch: 16 }, { wch: 35 }, { wch: 75 }];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws1, "1_KISI_KISI_&_SOAL");
+      XLSX.utils.book_append_sheet(wb, ws2, "PANDUAN_RUBRIK_PARSIAL");
+      XLSX.writeFile(wb, "TEMPLATE_VALIDASI_ASESMEN_SMP_2026.xlsx");
+    }
+
+    /**
+     * Eksekusi Audit Otomatis dengan Sistem Batching (Per 15 Soal) Agar Bebas Timeout
+     */
+    async function jalankanValidasi() {
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      const apiKey = document.getElementById("geminiKey").value.trim();
+
+      if (!gasUrl) {
+        alert("Harap isi URL Web App Google Apps Script terlebih dahulu.");
+        return;
+      }
+      if (daftarSoal.length === 0) {
+        alert("Daftar soal masih kosong.");
+        return;
+      }
+
+      localStorage.setItem("gas_url", gasUrl);
+      localStorage.setItem("gemini_key", apiKey);
+
+      const btn = document.getElementById("btnValidasi");
+      btn.disabled = true;
+
+      const meta = {
+        sekolah: document.getElementById("metaSekolah").value,
+        jenisAsesmen: document.getElementById("metaJenis").value,
+        mapel: document.getElementById("metaMapel").value,
+        kelas: document.getElementById("metaKelas").value,
+        penyusun: document.getElementById("metaPenyusun").value
+      };
+
+      const BATCH_SIZE = 15;
+      const totalBatches = Math.ceil(daftarSoal.length / BATCH_SIZE);
+      let gabunganHasil = [];
+
+      try {
+        // 1. Proses Audit per Batch (15 butir per gelombang)
+        for (let b = 0; b < totalBatches; b++) {
+          const start = b * BATCH_SIZE;
+          const end = Math.min(start + BATCH_SIZE, daftarSoal.length);
+          const batchItems = daftarSoal.slice(start, end);
+
+          btn.innerText = `Mengaudit Gelombang ${b + 1}/${totalBatches} (Soal ${start + 1}-${end})...`;
+
+          const res = await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "AUDIT_BATCH",
+              apiKey: apiKey,
+              meta: meta,
+              items: batchItems
+            })
+          });
+          const dataBatch = await res.json();
+          if (dataBatch.status !== "success") {
+            throw new Error(dataBatch.message);
+          }
+          gabunganHasil = gabunganHasil.concat(dataBatch.results);
+        }
+
+        // 2. Simpan Rekap Akhir ke Google Sheets
+        btn.innerText = "Menyimpan Rekap ke Google Sheets...";
+        const itemsTanpaBase64 = daftarSoal.map(({ imageBase64, ...rest }) => rest);
+
+        const saveRes = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "SAVE_FINAL_RESULT",
+            existingId: currentValidasiId,
+            meta: meta,
+            items: itemsTanpaBase64,
+            results: gabunganHasil
+          })
+        });
+        const finalData = await saveRes.json();
+
+        if (finalData.status === "success") {
+          currentValidasiId = finalData.idValidasi;
+          hasilAuditTerakhir = finalData.results;
+          tampilkanHasilAudit(finalData);
+          switchTab("hasil");
+        } else {
+          throw new Error(finalData.message);
+        }
+      } catch (err) {
+        alert("Gagal memproses validasi:\n" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Jalankan Audit & Simpan ke Database";
+      }
+    }
+
+    function tampilkanHasilAudit(data) {
+      const s = data.summary;
+      document.getElementById("statBobot").innerText = s.totalBobot;
+      document.getElementById("statBobot").className = s.bobotValid ? "text-2xl font-bold text-emerald-700 mt-1" : "text-2xl font-bold text-rose-700 mt-1";
+      document.getElementById("statBobotKet").innerText = s.bobotValid ? "Sesuai (Tepat 100)" : "Belum 100!";
+      document.getElementById("statDiterima").innerText = s.jmlDiterima;
+      document.getElementById("statRevisi").innerText = s.jmlRevisi;
+      document.getElementById("statDitolak").innerText = s.jmlDitolak;
+      document.getElementById("statL1").innerText = s.persenL1 + "%";
+      document.getElementById("statL2").innerText = s.persenL2 + "%";
+      document.getElementById("statL3").innerText = s.persenL3 + "%";
+      document.getElementById("regulasiLabel").innerText = data.regulasiAktif || "Regulasi Kemendikdasmen";
+
+      const banner = document.getElementById("bannerKelayakan");
+      const layak = data.statusSistem.includes("LAYAK");
+      banner.className = layak
+        ? "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-col md:flex-row md:items-center justify-between gap-3"
+        : "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 flex flex-col md:flex-row md:items-center justify-between gap-3";
+      document.getElementById("badgeStatusAkhir").innerText = data.statusSistem;
+      document.getElementById("catatanSistemText").innerText = data.catatanSistem || "Semua indikator validasi terpenuhi.";
+
+      const tbody = document.getElementById("tbodyHasil");
+      tbody.innerHTML = data.results.map((r, idx) => {
+        const badgeColor = r.status === "DITERIMA"
+          ? "bg-emerald-100 text-emerald-800"
+          : r.status === "REVISI MINOR"
+            ? "bg-amber-100 text-amber-800"
+            : "bg-rose-100 text-rose-800";
+        const hasImg = daftarSoal[idx] && daftarSoal[idx].imageBase64;
+        return `
+          <tr>
+            <td class="p-2.5 font-bold">${r.no}</td>
+            <td class="p-2.5">${r.indikator}</td>
+            <td class="p-2.5">${r.levelKlaim} → <strong>${r.levelAktual}</strong></td>
+            <td class="p-2.5"><span class="${badgeColor} px-2 py-1 rounded font-bold">${r.status}</span></td>
+            <td class="p-2.5">
+              ${hasImg ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-1.5 py-0.5 rounded mr-1">Visual Diaudit</span>` : ""}
+              ${r.catatan}
+            </td>
+            <td class="p-2.5 text-center no-print">
+              <button onclick="bukaModalEdit(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-1 rounded font-semibold">
+                Perbaiki
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function bukaModalEdit(idx) {
+      currentEditIndex = idx;
+      const item = daftarSoal[idx];
+      const audit = hasilAuditTerakhir[idx];
+
+      document.getElementById("editNoLabel").innerText = item.no;
+      document.getElementById("editIndikator").value = item.indikator;
+      document.getElementById("editLevel").value = item.level;
+      document.getElementById("editBentuk").value = item.bentuk;
+      document.getElementById("editKunci").value = item.kunci;
+      document.getElementById("editBobot").value = item.bobot;
+      document.getElementById("editSoal").value = item.soal;
+      document.getElementById("editRubrik").value = item.rubrik;
+
+      tempImageBase64 = item.imageBase64 || null;
+      updatePreviewImageUI(tempImageBase64);
+
+      const catBox = document.getElementById("editCatatanBox");
+      if (audit && audit.catatan) {
+        catBox.classList.remove("hidden");
+        catBox.innerHTML = `<strong>Catatan Audit Sebelumnya:</strong> ${audit.catatan}`;
+      } else {
+        catBox.classList.add("hidden");
+      }
+
+      document.getElementById("modalEdit").classList.remove("hidden");
+      document.getElementById("modalEdit").classList.add("flex");
+    }
+
+    function tutupModalEdit() {
+      currentEditIndex = -1;
+      document.getElementById("modalEdit").classList.add("hidden");
+      document.getElementById("modalEdit").classList.remove("flex");
+    }
+
+    function simpanEditDanAuditUlang() {
+      if (currentEditIndex < 0) return;
+      daftarSoal[currentEditIndex].indikator = document.getElementById("editIndikator").value;
+      daftarSoal[currentEditIndex].level = document.getElementById("editLevel").value;
+      daftarSoal[currentEditIndex].bentuk = document.getElementById("editBentuk").value;
+      daftarSoal[currentEditIndex].kunci = document.getElementById("editKunci").value;
+      daftarSoal[currentEditIndex].bobot = parseFloat(document.getElementById("editBobot").value) || 0;
+      daftarSoal[currentEditIndex].soal = document.getElementById("editSoal").value;
+      daftarSoal[currentEditIndex].rubrik = document.getElementById("editRubrik").value;
+      daftarSoal[currentEditIndex].imageBase64 = tempImageBase64;
+
+      renderInputTable();
+      tutupModalEdit();
+      jalankanValidasi();
+    }
+
+    async function muatRiwayatSheets() {
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      if (!gasUrl) return;
+
+      const tbody = document.getElementById("tbodyHistory");
+      tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">Memuat data dari Google Sheets...</td></tr>`;
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "GET_HISTORY" })
+        });
+        const data = await res.json();
+        if (data.status === "success" && data.history.length > 0) {
+          tbody.innerHTML = data.history.map(h => {
+            const sudahSah = String(h.statusPengawas).includes("DISAHKAN");
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-2"><strong>${h.idValidasi}</strong><br><span class="text-[11px] text-slate-500">${h.tanggal}</span></td>
+                <td class="p-2"><strong>${h.sekolah}</strong><br>${h.jenis} • ${h.mapel} (${h.kelas})</td>
+                <td class="p-2 text-center font-bold ${h.bobot == 100 ? 'text-emerald-700' : 'text-rose-700'}">${h.bobot}</td>
+                <td class="p-2 text-[11px]">${h.proporsi}</td>
+                <td class="p-2 text-center font-bold"><span class="text-emerald-700">${h.diterima}</span> / <span class="text-amber-700">${h.revisi}</span> / <span class="text-rose-700">${h.ditolak}</span></td>
+                <td class="p-2 font-bold ${String(h.statusSistem).includes('LAYAK') ? 'text-emerald-700' : 'text-amber-700'}">${h.statusSistem}</td>
+                <td class="p-2 font-bold ${sudahSah ? 'text-blue-800' : 'text-slate-500'}">${h.statusPengawas}</td>
+                <td class="p-2 text-center">
+                  ${sudahSah
+                    ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold">Sah</span>`
+                    : `<button onclick="bukaModalSahkan('${h.idValidasi}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded font-semibold">Sahkan</button>`
+                  }
+                </td>
+              </tr>
+            `;
+          }).join("");
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data tersimpan di Google Sheets.</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-rose-600">Gagal memuat data: ${err}</td></tr>`;
+      }
+    }
+
+    function bukaModalSahkan(idValidasi) {
+      targetSahkanId = idValidasi;
+      document.getElementById("sahkanIdLabel").innerText = idValidasi;
+      document.getElementById("modalSahkan").classList.remove("hidden");
+      document.getElementById("modalSahkan").classList.add("flex");
+    }
+
+    function tutupModalSahkan() {
+      document.getElementById("modalSahkan").classList.add("hidden");
+      document.getElementById("modalSahkan").classList.remove("flex");
+    }
+
+    async function prosesPengesahan() {
+      const gasUrl = document.getElementById("gasUrl").value.trim();
+      const namaPengawas = document.getElementById("namaPengawas").value.trim();
+      const catatanPengawas = document.getElementById("catatanPengawas").value.trim();
+      const pin = document.getElementById("pinPengawas").value.trim();
+
+      if (!namaPengawas || !pin) {
+        alert("Nama Pengawas dan PIN Otorisasi wajib diisi.");
+        return;
+      }
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "APPROVE_BY_PENGAWAS",
+            idValidasi: targetSahkanId,
+            namaPengawas,
+            catatanPengawas,
+            pin
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert(data.message);
+          tutupModalSahkan();
+          muatRiwayatSheets();
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Gagal memproses pengesahan: " + err);
+      }
+    }
+  </script>
+</body>
+</html>
