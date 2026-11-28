@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SI-VALIDASIKU SMP v3.5 | Validator Excel, Word (.docx) & PDF</title>
+  <title>SI-VALIDASIKU SMP v3.6 | Validator Excel, Word (.docx) & PDF</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
@@ -24,9 +24,9 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="bg-amber-400 text-blue-950 text-xs font-bold px-2.5 py-0.5 rounded uppercase">Kemendikdasmen • Fase D</span>
-          <h1 class="text-xl font-bold tracking-tight">SI-VALIDASIKU SMP <span class="text-xs font-normal text-blue-300">v3.5</span></h1>
+          <h1 class="text-xl font-bold tracking-tight">SI-VALIDASIKU SMP <span class="text-xs font-normal text-blue-300">v3.6</span></h1>
         </div>
-        <p class="text-blue-200 text-xs mt-0.5">Mendukung Excel (.xlsx), Word (.docx), PDF (.pdf), & Mode Naskah Soal Saja</p>
+        <p class="text-blue-200 text-xs mt-0.5">Mendukung Excel (.xlsx), Word (.docx), PDF (.pdf) — File Gabungan maupun Terpisah</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="switchTab('input')" id="tab-btn-input" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-white text-blue-950 shadow-sm">1. Input Dokumen</button>
@@ -90,12 +90,12 @@
         </div>
       </div>
 
-      <!-- UPLOAD MULTI-FORMAT (EXCEL, WORD .DOCX, PDF) -->
+      <!-- UPLOAD DUAL DROPZONE (EXCEL, WORD .DOCX, PDF) -->
       <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-800">Unggah Berkas Kisi-Kisi & Soal (Excel, Word .docx, atau PDF)</h2>
-            <p class="text-xs text-slate-500">Mendukung berkas lengkap maupun <strong>naskah soal saja</strong> (indikator otomatis direkonstruksi sistem).</p>
+            <h2 class="text-base font-bold text-slate-800">Unggah Berkas Kisi-Kisi & Naskah Soal (Excel, Word .docx, atau PDF)</h2>
+            <p class="text-xs text-slate-500">Bisa mengunggah <strong>1 file gabungan</strong> di Kotak 1, atau mengunggah <strong>2 file terpisah</strong> (Kisi-Kisi di Kotak 1 & Naskah Soal di Kotak 2).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="downloadTemplateExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
@@ -107,11 +107,24 @@
           </div>
         </div>
 
-        <label id="dropZoneLabel" class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-xl p-5 cursor-pointer transition text-center">
-          <span id="uploadStatusTitle" class="text-sm font-semibold text-blue-900">Klik untuk memilih file Excel (.xlsx/.xls), Word (.docx), atau PDF (.pdf)</span>
-          <span id="uploadStatusSub" class="text-xs text-slate-500 mt-1">Catatan: Untuk file Word lama (.doc), simpan ulang terlebih dahulu sebagai .docx atau .pdf</span>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.docx,.pdf" onchange="handleFileUpload(event)" class="hidden" />
-        </label>
+        <!-- DUA ZONA UNGGAH BERDAMPINGAN -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- KOTAK 1: KISI-KISI (ATAU FILE GABUNGAN) -->
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-xl p-4 cursor-pointer transition text-center">
+            <span class="bg-blue-100 text-blue-900 text-[10px] font-bold px-2 py-0.5 rounded uppercase mb-1">Langkah 1 / File Gabungan</span>
+            <span id="titleUploadKisi" class="text-sm font-semibold text-blue-950">Unggah File Kisi-Kisi (.docx / .xlsx / .pdf)</span>
+            <span id="subUploadKisi" class="text-[11px] text-slate-500 mt-1">Atau unggah file gabungan Kisi-Kisi + Soal di sini</span>
+            <input type="file" id="fileInputKisi" accept=".xlsx,.xls,.csv,.docx,.pdf" onchange="handleFileUpload(event, 'KISI')" class="hidden" />
+          </label>
+
+          <!-- KOTAK 2: NASKAH SOAL TERPISAH (OPSIONAL) -->
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-xl p-4 cursor-pointer transition text-center">
+            <span class="bg-emerald-100 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded uppercase mb-1">Langkah 2 (Jika File Dipisah)</span>
+            <span id="titleUploadSoal" class="text-sm font-semibold text-emerald-950">Unggah File Naskah Soal (.docx / .xlsx / .pdf)</span>
+            <span id="subUploadSoal" class="text-[11px] text-slate-500 mt-1">Otomatis dipasangkan dengan Kisi-Kisi berdasarkan No. Soal</span>
+            <input type="file" id="fileInputSoal" accept=".xlsx,.xls,.csv,.docx,.pdf" onchange="handleFileUpload(event, 'SOAL')" class="hidden" />
+          </label>
+        </div>
 
         <!-- BANNER INFO MODE DOKUMEN -->
         <div id="bannerModeDokumen" class="hidden mt-3 p-3 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2"></div>
@@ -365,6 +378,7 @@
     let currentValidasiId = null;
     let targetSahkanId = "";
     let modeDokumenAktif = "KISI_KISI_DAN_SOAL";
+    let isSampleLoaded = false;
 
     window.onload = () => {
       document.getElementById("gasUrl").value = localStorage.getItem("gas_url") || DEFAULT_GAS_URL;
@@ -447,6 +461,13 @@
       if (tab === "database") muatRiwayatSheets();
     }
 
+    function resetLabelUpload() {
+      document.getElementById("titleUploadKisi").innerText = "Unggah File Kisi-Kisi (.docx / .xlsx / .pdf)";
+      document.getElementById("subUploadKisi").innerText = "Atau unggah file gabungan Kisi-Kisi + Soal di sini";
+      document.getElementById("titleUploadSoal").innerText = "Unggah File Naskah Soal (.docx / .xlsx / .pdf)";
+      document.getElementById("subUploadSoal").innerText = "Otomatis dipasangkan dengan Kisi-Kisi berdasarkan No. Soal";
+    }
+
     function setBannerModeDokumen(mode, teksInfo) {
       modeDokumenAktif = mode;
       const banner = document.getElementById("bannerModeDokumen");
@@ -458,14 +479,19 @@
       if (mode === "NASKAH_SOAL_SAJA") {
         banner.className = "mt-3 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 text-xs";
         banner.innerHTML = `<strong>Mode Naskah Soal Saja Terdeteksi:</strong> ${teksInfo} (Indikator soal direkonstruksi otomatis berdasarkan CP Fase D; pastikan bobot skor sudah disesuaikan hingga 100).`;
+      } else if (mode === "KISI_KISI_SAJA") {
+        banner.className = "mt-3 p-3 rounded-lg border border-blue-300 bg-blue-50 text-blue-950 text-xs";
+        banner.innerHTML = `<strong>Matriks Kisi-Kisi Terbaca:</strong> ${teksInfo} Silakan lanjutkan mengunggah file Naskah Soal pada <strong>Kotak 2 (Langkah 2)</strong>.`;
       } else {
         banner.className = "mt-3 p-3 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs";
-        banner.innerHTML = `<strong>Dokumen Terbaca:</strong> ${teksInfo}`;
+        banner.innerHTML = `<strong>Dokumen Siap Diaudit:</strong> ${teksInfo}`;
       }
     }
 
     function loadSampleData() {
       currentValidasiId = null;
+      isSampleLoaded = true;
+      resetLabelUpload();
       setBannerModeDokumen("KISI_KISI_DAN_SOAL", null);
       daftarSoal = [
         {
@@ -477,6 +503,7 @@
           kunci: "C",
           rubrik: "Jawaban benar (C) = skor 15; jawaban salah = skor 0.",
           bobot: 15,
+          adaKisiKisi: true,
           imageBase64: null
         },
         {
@@ -488,6 +515,7 @@
           kunci: "A, B",
           rubrik: "Penskoran Parsial (Maks 20): Memilih 2 jawaban benar tanpa pengecoh salah = 20; memilih 1 jawaban benar tanpa pengecoh salah = 10; memilih jawaban salah = 0.",
           bobot: 20,
+          adaKisiKisi: true,
           imageBase64: null
         },
         {
@@ -499,6 +527,7 @@
           kunci: "B - S - B",
           rubrik: "Penskoran Parsial (Maks 15): Setiap pernyataan dijawab benar mendapat skor 5 (3 benar = 15, 2 benar = 10, 1 benar = 5, 0 benar = 0).",
           bobot: 15,
+          adaKisiKisi: true,
           imageBase64: null
         },
         {
@@ -510,6 +539,7 @@
           kunci: "1-B, 2-C, 3-A",
           rubrik: "Penskoran Parsial (Maks 15): Setiap pasangan benar mendapat skor 5 (3 pasangan benar = 15, 2 benar = 10, 1 benar = 5).",
           bobot: 15,
+          adaKisiKisi: true,
           imageBase64: null
         },
         {
@@ -521,6 +551,7 @@
           kunci: "Urutan atas ke bawah: (1) Ijuk/kapas menyaring kotoran kasar, (2) Pasir halus menyaring lumpur halus, (3) Arang aktif menyerap bau dan zat warna, (4) Kerikil memberi celah aliran air bersih.",
           rubrik: "Penskoran Analitik (Maks 35): Menyebutkan urutan 4 lapisan tepat = skor 15; menjelaskan fungsi setiap lapisan dengan benar = skor 5 per lapisan (maks 20). Total maksimal = 35.",
           bobot: 35,
+          adaKisiKisi: true,
           imageBase64: null
         }
       ];
@@ -552,7 +583,7 @@
           <td class="p-2.5 text-slate-800 leading-relaxed break-words">
             ${item.imageBase64 ? `<span class="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded mb-1">Ada Lampiran Gambar/Rumus</span><br>` : ""}
             ${item.mengandungVisual && !item.imageBase64 ? `<span class="inline-block bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded mb-1">Visual Terbaca dari PDF</span><br>` : ""}
-            <div class="line-clamp-4" title="${item.soal.replace(/"/g, '&quot;')}">${item.soal}</div>
+            <div class="line-clamp-4" title="${String(item.soal).replace(/"/g, '&quot;')}">${item.soal}</div>
           </td>
           <td class="p-2.5 font-semibold text-emerald-800 leading-relaxed break-words">
             <div class="line-clamp-4" title="${String(item.kunci).replace(/"/g, '&quot;')}">${item.kunci}</div>
@@ -568,14 +599,23 @@
     }
 
     /**
-     * HANDLER MULTI-FORMAT: EXCEL (.xlsx/.xls/.csv), WORD (.docx), DAN PDF (.pdf)
+     * HANDLER DUAL DROPZONE: KOTAK 1 (KISI-KISI/GABUNGAN) & KOTAK 2 (NASKAH SOAL TERPISAH)
      */
-    async function handleFileUpload(event) {
+    async function handleFileUpload(event, sumberKotak) {
       const file = event.target.files[0];
       if (!file) return;
 
       const fileName = file.name.toLowerCase();
       currentValidasiId = null;
+
+      const titleEl = document.getElementById(sumberKotak === "KISI" ? "titleUploadKisi" : "titleUploadSoal");
+      const subEl = document.getElementById(sumberKotak === "KISI" ? "subUploadKisi" : "subUploadSoal");
+      const defaultTitle = sumberKotak === "KISI"
+        ? "Unggah File Kisi-Kisi (.docx / .xlsx / .pdf)"
+        : "Unggah File Naskah Soal (.docx / .xlsx / .pdf)";
+
+      titleEl.innerText = `Membaca ${file.name}...`;
+      subEl.innerText = "Mengekstrak struktur dokumen...";
 
       // 1. Jika Excel / CSV
       if (fileName.endsWith(".xlsx") || fileName.endsWith(".xls") || fileName.endsWith(".csv")) {
@@ -601,25 +641,23 @@
             imageBase64: null
           }));
 
-          terapkanHasilImpor(hasilBaru, "KISI_KISI_DAN_SOAL", `File Excel ${file.name} (${hasilBaru.length} butir).`);
+          terapkanHasilImporOtomatis(hasilBaru, "KISI_KISI_DAN_SOAL", `Berhasil memuat ${file.name}`, sumberKotak);
+          titleEl.innerText = `Terunggah: ${file.name}`;
+          subEl.innerText = `${hasilBaru.length} baris diproses`;
         };
         reader.readAsArrayBuffer(file);
         return;
       }
 
-      // 2. Jika Word (.docx) atau PDF (.pdf) -> Kirim ke Apps Script Gemini Parser
+      // 2. Jika Word (.docx) atau PDF (.pdf)
       const gasUrl = document.getElementById("gasUrl").value.trim();
       const apiKey = document.getElementById("geminiKey").value.trim();
 
       if (!gasUrl) {
-        alert("Harap isi URL Web App Google Apps Script terlebih dahulu untuk memproses file Word/PDF.");
+        alert("Harap isi URL Web App Google Apps Script terlebih dahulu.");
+        titleEl.innerText = defaultTitle;
         return;
       }
-
-      const titleEl = document.getElementById("uploadStatusTitle");
-      const subEl = document.getElementById("uploadStatusSub");
-      titleEl.innerText = `Sedang membaca & mengekstrak struktur ${file.name}...`;
-      subEl.innerText = "Sistem sedang memetakan butir soal, indikator, gambar/rumus, dan kunci jawaban...";
 
       const meta = {
         sekolah: document.getElementById("metaSekolah").value,
@@ -630,37 +668,24 @@
       };
 
       try {
-        let payloadExtract = {
-          action: "EXTRACT_DOCUMENT",
-          meta: meta,
-          apiKey: apiKey
-        };
+        let payloadExtract = { action: "EXTRACT_DOCUMENT", meta, apiKey, sumberKotak };
 
         if (fileName.endsWith(".docx")) {
           const arrayBuffer = await file.arrayBuffer();
-          const resultMammoth = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+          const resultMammoth = await mammoth.extractRawText({ arrayBuffer });
           payloadExtract.fileType = "docx";
           payloadExtract.docText = resultMammoth.value;
         } else if (fileName.endsWith(".pdf")) {
-          if (file.size > 15 * 1024 * 1024) {
-            throw new Error("Ukuran file PDF maksimal 15 MB.");
-          }
-          const pdfBase64 = await fileToBase64(file);
+          if (file.size > 15 * 1024 * 1024) throw new Error("Ukuran file PDF maksimal 15 MB.");
           payloadExtract.fileType = "pdf";
-          payloadExtract.pdfBase64 = pdfBase64;
+          payloadExtract.pdfBase64 = await fileToBase64(file);
         } else {
-          throw new Error("Format file tidak didukung. Gunakan .xlsx, .docx, atau .pdf");
+          throw new Error("Format tidak didukung. Gunakan .xlsx, .docx, atau .pdf");
         }
 
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          body: JSON.stringify(payloadExtract)
-        });
+        const res = await fetch(gasUrl, { method: "POST", body: JSON.stringify(payloadExtract) });
         const data = await res.json();
-
-        if (data.status !== "success") {
-          throw new Error(data.message);
-        }
+        if (data.status !== "success") throw new Error(data.message);
 
         const hasilBaru = (data.items || []).map((item, idx) => ({
           no: String(item.no || idx + 1),
@@ -676,12 +701,14 @@
           imageBase64: null
         }));
 
-        terapkanHasilImpor(hasilBaru, data.tipeDokumenTerdeteksi, data.ringkasanDokumen);
+        terapkanHasilImporOtomatis(hasilBaru, data.tipeDokumenTerdeteksi, data.ringkasanDokumen, sumberKotak);
+        titleEl.innerText = `Terunggah: ${file.name}`;
+        subEl.innerText = `${hasilBaru.length} butir berhasil diekstrak`;
       } catch (err) {
         alert("Gagal memproses dokumen:\n" + err.message);
+        titleEl.innerText = defaultTitle;
+        subEl.innerText = "Silakan coba unggah ulang";
       } finally {
-        titleEl.innerText = "Klik untuk memilih file Excel (.xlsx/.xls), Word (.docx), atau PDF (.pdf)";
-        subEl.innerText = "Catatan: Untuk file Word lama (.doc), simpan ulang terlebih dahulu sebagai .docx atau .pdf";
         event.target.value = "";
       }
     }
@@ -695,34 +722,46 @@
       });
     }
 
-    function terapkanHasilImpor(hasilBaru, tipeDokumen, ringkasan) {
-      if (daftarSoal.length > 0 && confirm(`Saat ini sudah ada ${daftarSoal.length} soal di tabel.\n\nKlik OK untuk MENGGANTI seluruh daftar soal dengan berkas baru.\nKlik Cancel untuk MENGGABUNGKAN / MELENGKAPI dengan daftar yang sudah ada.`)) {
-        daftarSoal = hasilBaru;
-      } else if (daftarSoal.length > 0) {
-        // Gabung berdasarkan nomor soal (melengkapi kisi-kisi dengan naskah soal)
-        const mapSoal = new Map(daftarSoal.map(s => [String(s.no).trim(), s]));
-        hasilBaru.forEach(baru => {
-          const key = String(baru.no).trim();
-          if (mapSoal.has(key)) {
-            const lama = mapSoal.get(key);
-            mapSoal.set(key, {
-              ...lama,
-              indikator: (baru.adaKisiKisi && baru.indikator !== "-") ? baru.indikator : lama.indikator,
-              soal: (baru.soal && baru.soal !== "-") ? baru.soal : lama.soal,
-              kunci: baru.kunci || lama.kunci,
-              rubrik: (baru.rubrik && baru.rubrik !== "-") ? baru.rubrik : lama.rubrik,
-              bobot: baru.bobot || lama.bobot
-            });
-          } else {
-            mapSoal.set(key, baru);
-          }
-        });
-        daftarSoal = Array.from(mapSoal.values());
-      } else {
-        daftarSoal = hasilBaru;
+    function terapkanHasilImporOtomatis(hasilBaru, tipeDokumen, ringkasan, sumberKotak) {
+      // Jika sebelumnya masih berisi contoh soal bawaan, bersihkan dulu
+      if (isSampleLoaded) {
+        daftarSoal = [];
+        isSampleLoaded = false;
       }
 
-      setBannerModeDokumen(tipeDokumen, ringkasan);
+      // Jika Kotak 1 (Kisi-Kisi / Utama) diunggah, mulai sesi baru
+      if (sumberKotak === "KISI" || daftarSoal.length === 0) {
+        daftarSoal = hasilBaru;
+        setBannerModeDokumen(tipeDokumen, ringkasan);
+        renderInputTable();
+        return;
+      }
+
+      // Jika Kotak 2 (Naskah Soal) diunggah setelah Kotak 1, otomatis gabung berdasarkan nomor soal
+      const mapSoal = new Map(daftarSoal.map(s => [String(s.no).trim(), s]));
+      hasilBaru.forEach(baru => {
+        const key = String(baru.no).trim();
+        if (mapSoal.has(key)) {
+          const lama = mapSoal.get(key);
+          mapSoal.set(key, {
+            ...lama,
+            indikator: (lama.indikator && lama.indikator !== "-") ? lama.indikator : baru.indikator,
+            level: (lama.level && lama.level !== "-") ? lama.level : baru.level,
+            bentuk: (baru.bentuk && baru.bentuk !== "-") ? baru.bentuk : lama.bentuk,
+            soal: (baru.soal && baru.soal !== "-") ? baru.soal : lama.soal,
+            kunci: baru.kunci || lama.kunci,
+            rubrik: (baru.rubrik && baru.rubrik !== "-") ? baru.rubrik : lama.rubrik,
+            bobot: baru.bobot || lama.bobot,
+            adaKisiKisi: true,
+            mengandungVisual: baru.mengandungVisual || lama.mengandungVisual
+          });
+        } else {
+          mapSoal.set(key, baru);
+        }
+      });
+
+      daftarSoal = Array.from(mapSoal.values());
+      setBannerModeDokumen("KISI_KISI_DAN_SOAL", `Kisi-Kisi dan Naskah Soal berhasil dipasangkan otomatis (${daftarSoal.length} butir).`);
       renderInputTable();
     }
 
